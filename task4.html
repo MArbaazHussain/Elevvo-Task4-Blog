@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Blog — Homepage</title>
+<style>
+  :root{--primary:#111827;--muted:#6b7280}
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fafafa;color:#111}
+  .wrap{width:92%;max-width:1000px;margin:0 auto}
+  header{background:#fff;border-bottom:1px solid #eee}
+  header .wrap{padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{font-weight:700}
+  input[type="search"]{flex:1 1 240px;padding:10px;border:1px solid #ddd;border-radius:8px}
+  .cats{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid #ddd;background:#fff;border-radius:20px;padding:8px 12px;cursor:pointer}
+  .chip.active{background:#111;color:#fff;border-color:#111}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0 12px}
+  .card{background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .img{height:150px;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-weight:700;color:#6b7280}
+  .pad{padding:12px}
+  .muted{color:var(--muted);font-size:14px}
+  .title{margin:6px 0 4px}
+  .pager{display:flex;justify-content:center;gap:10px;margin:10px 0 20px}
+  .btn{padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  footer{padding:20px 0;color:#6b7280;text-align:center}
+  @media(max-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">My Blog</div>
+    <input id="search" type="search" placeholder="Search posts by title...">
+    <div class="cats">
+      <button class="chip active" data-cat="All">All</button>
+      <button class="chip" data-cat="Tech">Tech</button>
+      <button class="chip" data-cat="Travel">Travel</button>
+      <button class="chip" data-cat="Food">Food</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="grid" class="grid"></div>
+  <div class="pager">
+    <button id="prev" class="btn">Prev</button>
+    <button id="next" class="btn">Next</button>
+  </div>
+</main>
+
+<footer>© <span id="year"></span> My Blog</footer>
+
+<script>
+  // sample posts (title, desc, date, category)
+  const posts = [
+    {t:"Top 5 JavaScript Tips", d:"Quick JS tricks for beginners.", date:"2025-07-01", c:"Tech"},
+    {t:"My Trip to Skardu", d:"Peace, mountains, and chai.", date:"2025-06-15", c:"Travel"},
+    {t:"CSS Grid in 5 mins", d:"Easy layout with grid.", date:"2025-05-20", c:"Tech"},
+    {t:"Best Biryani Spots", d:"Karachi vs Lahore debate again!", date:"2025-05-08", c:"Food"},
+    {t:"React vs Vanilla", d:"When to choose what.", date:"2025-04-30", c:"Tech"},
+    {t:"Hunza on a Budget", d:"Travel smart and cheap.", date:"2025-04-10", c:"Travel"},
+    {t:"Homemade Burgers", d:"Juicy and simple.", date:"2025-03-21", c:"Food"},
+    {t:"Browser DevTools", d:"Debug like a pro.", date:"2025-03-05", c:"Tech"},
+  ];
+
+  const perPage = 4;
+  let page = 1;
+  let currentCat = "All";
+  let currentSearch = "";
+
+  const grid = document.getElementById('grid');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const search = document.getElementById('search');
+
+  function applyFilters(list){
+    return list.filter(p=>{
+      const matchCat = currentCat==="All" || p.c===currentCat;
+      const matchSearch = p.t.toLowerCase().includes(currentSearch.toLowerCase());
+      return matchCat && matchSearch;
+    });
+  }
+
+  function render(){
+    const filtered = applyFilters(posts);
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+    if(page>totalPages) page = totalPages;
+    const start = (page-1)*perPage;
+    const pageItems = filtered.slice(start, start+perPage);
+
+    grid.innerHTML = pageItems.map(p => `
+      <article class="card">
+        <div class="img">IMG</div>
+        <div class="pad">
+          <div class="muted">${p.c} • ${p.date}</div>
+          <h3 class="title">${p.t}</h3>
+          <p class="muted">${p.d}</p>
+        </div>
+      </article>
+    `).join('');
+
+    prev.disabled = page===1;
+    next.disabled = page===totalPages;
+  }
+
+  // events
+  document.querySelectorAll('.chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCat = btn.dataset.cat;
+      page = 1; render();
+    });
+  });
+
+  search.addEventListener('input', ()=>{
+    currentSearch = search.value.trim();
+    page = 1; render();
+  });
+
+  prev.addEventListener('click', ()=>{ page--; render(); });
+  next.addEventListener('click', ()=>{ page++; render(); });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+  render();
+</script>
+</body>
+</html>
